@@ -49,6 +49,14 @@ def test_files_live():
 
 
 @pytest.mark.network
+def test_files_use_latest_version():
+    # tmax_1961_1970 1.0.0 (10.5281/zenodo.23264168) was superseded by 1.1.0 on 2026-12-09
+    t = meu.files(var="tmax", product="day", years=[1961])
+    assert t.doi.iloc[0] != "10.5281/zenodo.23264168"
+    assert "/records/23264168/" not in t.url.iloc[0]
+
+
+@pytest.mark.network
 def test_download_resume_and_skip(tmp_path):
     # smallest archive in the dataset (~52 MB); start from a truncated .part to exercise resume
     row = meu.files(var="tmax", product="ltm_diff").iloc[0]

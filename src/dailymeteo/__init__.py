@@ -1,6 +1,6 @@
 """Python client for DailyMeteo: point data from the DailyMeteo API and the MeteoEurope1km dataset on Zenodo."""
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 from . import meteoeurope1km  # noqa: E402
 from ._http import DailyMeteoError  # noqa: E402

@@ -41,7 +41,11 @@ def _record(record_id: str) -> dict:
 
 
 def catalog() -> pd.DataFrame:
-    """All records of MeteoEurope1km: ``record``, ``title``, ``doi`` and Zenodo ``id``."""
+    """All records of MeteoEurope1km: ``record``, ``title``, ``doi`` and Zenodo ``id``.
+
+    ``doi`` and ``id`` are those listed in the umbrella record; a record may have a newer version.
+    :func:`files` and :func:`download` always use the latest version of each record.
+    """
     files = {f["key"]: f for f in _record(CONCEPT_RECORD)["files"]}
     if "catalog.csv" not in files:
         raise DailyMeteoError("catalog.csv not found in the MeteoEurope1km umbrella record")
@@ -119,14 +123,18 @@ def files(
     for rec in dict.fromkeys(r for r, _ in wanted):
         if rec not in cat.index:
             raise DailyMeteoError(f"record {rec} not found in the MeteoEurope1km catalog")
-        entries = {f["key"]: f for f in _record(cat.at[rec, "id"])["files"]}
+        # catalog.csv lists the DOI current when the umbrella version was made; a record may have
+        # newer versions since (e.g. corrected data), so always resolve to the latest one
+        latest = _record(f"{cat.at[rec, 'id']}/versions/latest")
+        doi = latest.get("doi") or cat.at[rec, "doi"]
+        entries = {f["key"]: f for f in latest["files"]}
         for r, key in wanted:
             if r != rec:
                 continue
             if key not in entries:
                 raise DailyMeteoError(f"file {key} not found in record {rec}")
             f = entries[key]
-            rows.append({"record": rec, "doi": cat.at[rec, "doi"], "file": key, "size": f["size"],
+            rows.append({"record": rec, "doi": doi, "file": key, "size": f["size"],
                          "md5": f["checksum"].removeprefix("md5:"), "url": f["links"]["self"]})
     return pd.DataFrame(rows, columns=["record", "doi", "file", "size", "md5", "url"])
 
